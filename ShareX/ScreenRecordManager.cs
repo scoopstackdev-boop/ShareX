@@ -227,12 +227,26 @@ namespace ShareX
             recordForm.SetAudioSourceType(!IsDesktopAudioSource(taskSettings.CaptureSettings.FFmpegOptions.AudioSource));
             recordForm.Show();
 
+            AutoScreenRecording auto = null;
+            bool twoPassEncoding = taskSettings.CaptureSettings.ScreenRecordTwoPassEncoding;
+
             Task.Run(() =>
             {
                 try
                 {
+                    if (taskSettings.CaptureSettings.ScreenRecordAutoSettings)
+                    {
+                        auto = AutoScreenRecording.Create(taskSettings.CaptureSettings.FFmpegOptions, captureRectangle);
+
+                        if (auto != null)
+                        {
+                            twoPassEncoding = false;
+                            DebugHelper.WriteLine("Automatic recording settings: " + auto.Name);
+                        }
+                    }
+
                     string extension;
-                    if (taskSettings.CaptureSettings.ScreenRecordTwoPassEncoding)
+                    if (twoPassEncoding || auto != null)
                     {
                         extension = "mp4";
                     }
@@ -309,7 +323,8 @@ namespace ShareX
                             ScreenRecordingOptions options = new ScreenRecordingOptions()
                             {
                                 IsRecording = true,
-                                IsLossless = taskSettings.CaptureSettings.ScreenRecordTwoPassEncoding,
+                                IsLossless = twoPassEncoding,
+                                Auto = auto,
                                 FFmpeg = taskSettings.CaptureSettings.FFmpegOptions,
                                 FPS = fps,
                                 Duration = duration,
@@ -363,7 +378,7 @@ namespace ShareX
                     DebugHelper.WriteException(e);
                 }
 
-                if (taskSettings.CaptureSettings.ScreenRecordTwoPassEncoding && !abortRequested && screenRecorder != null && File.Exists(path))
+                if (twoPassEncoding && !abortRequested && screenRecorder != null && File.Exists(path))
                 {
                     recordForm.ChangeState(ScreenRecordState.Encoding);
 

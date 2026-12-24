@@ -339,6 +339,7 @@ namespace ShareX
                 nudGIFFPS.Maximum = 60;
             }
 
+            cbScreenRecordAutoSettings.Checked = TaskSettings.CaptureSettings.ScreenRecordAutoSettings;
             nudScreenRecordFPS.SetValue(TaskSettings.CaptureSettings.ScreenRecordFPS);
             nudGIFFPS.SetValue(TaskSettings.CaptureSettings.GIFFPS);
             cbScreenRecorderFixedDuration.Checked = nudScreenRecorderDuration.Enabled = TaskSettings.CaptureSettings.ScreenRecordFixedDuration;
@@ -1365,6 +1366,12 @@ namespace ShareX
         private void cbScreenRecorderShowCursor_CheckedChanged(object sender, EventArgs e)
         {
             TaskSettings.CaptureSettings.ScreenRecordShowCursor = cbScreenRecorderShowCursor.Checked;
+        }
+
+        private void cbScreenRecordAutoSettings_CheckedChanged(object sender, EventArgs e)
+        {
+            TaskSettings.CaptureSettings.ScreenRecordAutoSettings = cbScreenRecordAutoSettings.Checked;
+            cbScreenRecordTwoPassEncoding.Enabled = !cbScreenRecordAutoSettings.Checked;
         }
 
         private void cbScreenRecordTwoPassEncoding_CheckedChanged(object sender, EventArgs e)

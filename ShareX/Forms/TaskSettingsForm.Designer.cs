@@ -212,6 +212,7 @@
             nudRegionCaptureMagnifierPixelSize = new System.Windows.Forms.NumericUpDown();
             tpScreenRecorder = new System.Windows.Forms.TabPage();
             cbScreenRecordTransparentRegion = new System.Windows.Forms.CheckBox();
+            cbScreenRecordAutoSettings = new System.Windows.Forms.CheckBox();
             cbScreenRecordTwoPassEncoding = new System.Windows.Forms.CheckBox();
             cbScreenRecordConfirmAbort = new System.Windows.Forms.CheckBox();
             cbScreenRecorderShowCursor = new System.Windows.Forms.CheckBox();
@@ -1728,6 +1729,7 @@
             tpScreenRecorder.BackColor = System.Drawing.SystemColors.Window;
             tpScreenRecorder.Controls.Add(cbScreenRecordTransparentRegion);
             tpScreenRecorder.Controls.Add(cbScreenRecordTwoPassEncoding);
+            tpScreenRecorder.Controls.Add(cbScreenRecordAutoSettings);
             tpScreenRecorder.Controls.Add(cbScreenRecordConfirmAbort);
             tpScreenRecorder.Controls.Add(cbScreenRecorderShowCursor);
             tpScreenRecorder.Controls.Add(btnScreenRecorderFFmpegOptions);
@@ -1750,6 +1752,16 @@
             cbScreenRecordTransparentRegion.Name = "cbScreenRecordTransparentRegion";
             cbScreenRecordTransparentRegion.UseVisualStyleBackColor = true;
             cbScreenRecordTransparentRegion.CheckedChanged += cbScreenRecordTransparentRegion_CheckedChanged;
+            // 
+            // cbScreenRecordAutoSettings
+            // 
+            cbScreenRecordAutoSettings.AutoSize = true;
+            cbScreenRecordAutoSettings.Location = new System.Drawing.Point(8, 248);
+            cbScreenRecordAutoSettings.Name = "cbScreenRecordAutoSettings";
+            cbScreenRecordAutoSettings.TabIndex = 20;
+            cbScreenRecordAutoSettings.Text = "Automatic encoder and quality (best for this PC)";
+            cbScreenRecordAutoSettings.UseVisualStyleBackColor = true;
+            cbScreenRecordAutoSettings.CheckedChanged += cbScreenRecordAutoSettings_CheckedChanged;
             // 
             // cbScreenRecordTwoPassEncoding
             // 
@@ -2783,6 +2795,7 @@
         private System.Windows.Forms.Button btnWatchFolderEdit;
         private System.Windows.Forms.CheckBox cbScreenRecordConfirmAbort;
         private System.Windows.Forms.CheckBox cbFileUploadReplaceProblematicCharacters;
+        private System.Windows.Forms.CheckBox cbScreenRecordAutoSettings;
         private System.Windows.Forms.CheckBox cbScreenRecordTwoPassEncoding;
         private System.Windows.Forms.TabPage tpOCR;
         private System.Windows.Forms.Label lblOCRDefaultLanguage;

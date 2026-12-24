@@ -382,6 +382,11 @@ namespace ShareX
 
             ReplayBufferManager.AutoStart();
 
+            if (Program.DefaultTaskSettings.CaptureSettings.ScreenRecordAutoSettings)
+            {
+                AutoScreenRecording.Prepare(Program.DefaultTaskSettings.CaptureSettings.FFmpegOptions);
+            }
+
             if (Program.WatchFolderManager == null)
             {
                 Program.WatchFolderManager = new WatchFolderManager();

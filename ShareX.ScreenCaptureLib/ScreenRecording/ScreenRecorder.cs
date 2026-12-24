@@ -125,6 +125,7 @@ namespace ShareX.ScreenCaptureLib
                     FileHelpers.CreateDirectoryFromFilePath(Options.OutputPath);
                     ffmpeg = new FFmpegCLIManager(Options.FFmpeg.FFmpegPath);
                     ffmpeg.ShowError = true;
+                    if (Options.Auto != null) ffmpeg.ProcessStarted += AutoScreenRecording.SetPriority;
                     ffmpeg.EncodeStarted += OnRecordingStarted;
                     ffmpeg.EncodeProgressChanged += OnEncodingProgressChanged;
                     break;
