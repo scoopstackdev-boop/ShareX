@@ -35,6 +35,8 @@ namespace ShareX.HelpersLib
         public event DataReceivedEventHandler OutputDataReceived;
         public event DataReceivedEventHandler ErrorDataReceived;
 
+        public event Action<Process> ProcessStarted;
+
         public bool IsProcessRunning { get; private set; }
 
         protected Process process;
@@ -66,6 +68,7 @@ namespace ShareX.HelpersLib
 
                     DebugHelper.WriteLine($"CLI: \"{psi.FileName}\" {psi.Arguments}");
                     process.Start();
+                    ProcessStarted?.Invoke(process);
 
                     if (psi.RedirectStandardOutput) process.BeginOutputReadLine();
                     if (psi.RedirectStandardError) process.BeginErrorReadLine();

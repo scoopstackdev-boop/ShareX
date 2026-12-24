@@ -47,9 +47,27 @@ namespace ShareX.ScreenCaptureLib
         public bool AudioMuted { get; set; }
         public FFmpegOptions FFmpeg { get; set; } = new FFmpegOptions();
 
+        // Set when the recorder picks capture and encoder itself, null = the settings in FFmpeg
+        public AutoScreenRecording Auto { get; set; }
+
         public string GetFFmpegCommands()
         {
             string commands;
+
+            if (IsRecording && Auto != null)
+            {
+                commands = Auto.GetArgs(this);
+
+                if (commands != null)
+                {
+                    if (Duration > 0)
+                    {
+                        commands += $"-t {Duration.ToString("0.0", CultureInfo.InvariantCulture)} ";
+                    }
+
+                    return commands + $"-y \"{OutputPath}\"";
+                }
+            }
 
             if (IsRecording && !string.IsNullOrEmpty(FFmpeg.VideoSource) &&
                 FFmpeg.VideoSource.Equals(FFmpegCaptureDevice.ScreenCaptureRecorder.Value, StringComparison.OrdinalIgnoreCase))
