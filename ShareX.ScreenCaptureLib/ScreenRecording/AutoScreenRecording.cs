@@ -280,11 +280,11 @@ namespace ShareX.ScreenCaptureLib
 
             if (audio)
             {
-                args.Append("-f dshow -thread_queue_size 1024 -rtbufsize 256M -audio_buffer_size 80 ");
+                args.Append("-f dshow -rtbufsize 256M -audio_buffer_size 80 ");
                 args.Append($"-i audio={Helpers.EscapeCLIText(options.FFmpeg.AudioSource)} ");
             }
 
-            args.Append("-f lavfi -thread_queue_size 64 ");
+            args.Append("-f lavfi ");
             args.Append($"-i {GetVideoInput(candidate, monitorIndex, area, options.FPS, options.DrawCursor)} ");
             args.Append(GetEncoderArgs(candidate, area.Width, area.Height, options.FPS));
             args.Append($"-r {options.FPS} ");
