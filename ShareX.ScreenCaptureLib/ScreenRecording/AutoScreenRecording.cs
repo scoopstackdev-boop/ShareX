@@ -56,7 +56,9 @@ namespace ShareX.ScreenCaptureLib
             // Frames stay on the GPU between capture and encoder
             public bool ZeroCopy;
 
-            public string Name => Vendor + (ZeroCopy ? " (GPU frames)" : " (copied frames)");
+            public bool AV1;
+
+            public string Name => Vendor + (AV1 ? " AV1" : "") + (ZeroCopy ? " (GPU frames)" : " (copied frames)");
         }
 
         // GPU encoders reject very small frames, and H.264 on the GPU stops at 4096 pixels
@@ -66,6 +68,8 @@ namespace ShareX.ScreenCaptureLib
 
         private static readonly Candidate[] candidates =
         {
+            // Smallest files, fails the test on cards without an AV1 encoder
+            new Candidate { Vendor = Vendor.NVIDIA, ZeroCopy = true, AV1 = true },
             new Candidate { Vendor = Vendor.NVIDIA, ZeroCopy = true },
             new Candidate { Vendor = Vendor.AMD, ZeroCopy = true },
             new Candidate { Vendor = Vendor.Intel, ZeroCopy = true },
@@ -253,6 +257,12 @@ namespace ShareX.ScreenCaptureLib
             int maxrate = Math.Max(6000, (int)(30000 * Math.Pow(scale, 0.75)));
             string limit = $"-maxrate {maxrate}k -bufsize {maxrate * 2}k ";
             string gop = $"-g {fps * 2} ";
+
+            if (candidate.AV1)
+            {
+                int av1Maxrate = maxrate * 2 / 3;
+                return $"-c:v av1_nvenc -preset p5 -tune hq -rc vbr -cq 32 -b:v 0 -spatial-aq 1 -maxrate {av1Maxrate}k -bufsize {av1Maxrate * 2}k {gop}";
+            }
 
             switch (candidate.Vendor)
             {

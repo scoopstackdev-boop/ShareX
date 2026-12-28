@@ -411,9 +411,17 @@ namespace ShareX
                     listPath = Path.Combine(segmentFolder ?? Path.GetTempPath(), "save_" + Guid.NewGuid().ToString("N") + ".txt");
                     File.WriteAllText(listPath, string.Join("\n", segments.Select(x => x.Replace("\\", "/"))) + "\n");
 
-                    // The segments are one continuous MPEG-TS stream split into files, so joining them
-                    // byte for byte keeps the original timestamps and A/V sync. Stream copy only, no re-encode.
-                    string args = $"-hide_banner -loglevel error -nostdin -y -f mpegts -i \"concatf:{listPath.Replace("\\", "/")}\" -map 0 -c copy -bsf:a aac_adtstoasc -avoid_negative_ts make_zero -movflags +faststart \"{tempPath}\"";
+                    // MPEG-TS segments are one continuous stream split into files, so they are joined byte for byte.
+                    // MPEG-TS cannot carry AV1, those segments are Matroska and go through the concat demuxer.
+                    bool matroska = segments[0].EndsWith(".mkv", StringComparison.OrdinalIgnoreCase);
+
+                    if (matroska)
+                    {
+                        File.WriteAllText(listPath, string.Join("\n", segments.Select(x => "file '" + x.Replace("\\", "/").Replace("'", "'\\''") + "'")) + "\n");
+                    }
+
+                    string input = matroska ? $"-f concat -safe 0 -i \"{listPath.Replace("\\", "/")}\"" : $"-f mpegts -i \"concatf:{listPath.Replace("\\", "/")}\"";
+                    string args = $"-hide_banner -loglevel error -nostdin -y {input} -map 0 -c copy -bsf:a aac_adtstoasc -avoid_negative_ts make_zero -movflags +faststart \"{tempPath}\"";
 
                     ProcessStartInfo psi = new ProcessStartInfo(ffmpegPath, args)
                     {
@@ -680,8 +688,9 @@ namespace ShareX
                 args.Append(string.Format(ci, "-c:a aac -b:a {0}k -ac 2 ", Math.Max(64, s.AudioBitrateKbps)));
             }
 
-            string pattern = Path.Combine(folder, SegmentPrefix + "%08d.ts").Replace("\\", "/");
-            args.Append($"-f segment -segment_time {SegmentSeconds} -segment_format mpegts -reset_timestamps 0 \"{pattern}\"");
+            string pattern = Path.Combine(folder, SegmentPrefix + "%08d" + (codec == ReplayBufferCodec.AV1 ? ".mkv" : ".ts")).Replace("\\", "/");
+            string segmentFormat = codec == ReplayBufferCodec.AV1 ? "matroska" : "mpegts";
+            args.Append($"-f segment -segment_time {SegmentSeconds} -segment_format {segmentFormat} -reset_timestamps {(codec == ReplayBufferCodec.AV1 ? 1 : 0)} \"{pattern}\"");
 
             return args.ToString();
         }
@@ -1220,7 +1229,8 @@ namespace ShareX
             }
 
             // Zero padded numbers, so ordinal order is recording order
-            return Directory.GetFiles(folder, SegmentPrefix + "*.ts").OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray();
+            return Directory.GetFiles(folder, SegmentPrefix + "*").Where(x => x.EndsWith(".ts", StringComparison.OrdinalIgnoreCase) ||
+                x.EndsWith(".mkv", StringComparison.OrdinalIgnoreCase)).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
         private static void PruneSegments()
